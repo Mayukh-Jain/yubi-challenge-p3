@@ -1,4 +1,4 @@
-Problem 3, Adversarial Market-Making Agent | Candidate Name: Mayukh Jain | Institution & Roll Identifier: 23BSA10198 | GitHub Repository Link: https://github.com/Mayukh-Jain/yubi-challenge-p3 | Target Commit Hash: [FILL AFTER FINAL COMMIT]
+Problem 3, Adversarial Market-Making Agent | Candidate Name: Mayukh Jain | Institution & Roll Identifier: 23BSA10198 | GitHub Repository Link: https://github.com/Mayukh-Jain/yubi-challenge-p3 | Target Commit Hash: d21768a1416bcd2941d37ac6706cdd0e880012f1
 
 ## 1. Problem Definition
 Market makers capture bid-ask spread by resting two-sided liquidity, but face adverse selection: informed traders and quote snipers hit stale quotes before price jumps, while inventory drift during regime shifts drives large drawdowns. We build a deterministic, latency-aware Python 3.11 agent with exact integer-tick/Decimal accounting, an unbypassable external risk layer, and reproducible multi-seed benchmarks.
