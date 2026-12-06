@@ -83,6 +83,7 @@ class LimitOrderBook:
         self._sequence: int = 0
         self.last_trade_price_ticks: Optional[int] = None
         self.last_trade_qty: int = 0
+        self.last_trade_id: int = 0
 
     @property
     def best_bid(self) -> Optional[int]:
@@ -183,6 +184,7 @@ class LimitOrderBook:
 
                 self.last_trade_price_ticks = best_opp_price
                 self.last_trade_qty = fill_qty
+                self.last_trade_id = fill.fill_id
 
                 remaining -= fill_qty
                 resting.remaining_qty -= fill_qty
@@ -339,4 +341,5 @@ class LimitOrderBook:
             last_trade_price_ticks=self.last_trade_price_ticks,
             last_trade_qty=self.last_trade_qty,
             sequence=self._sequence,
+            last_trade_id=self.last_trade_id,
         )

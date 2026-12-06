@@ -63,6 +63,23 @@ class NoiseTrader:
                 actions.append((self.owner_id, CancelAction(order_id=o.order_id)))
 
         ref_price = int(round(fundamental_price))
+        # Ensure minimum two-sided background liquidity scaled by book_depth_mult.
+        open_bids = sum(1 for o in own_state.open_orders if o.side is Side.BUY)
+        open_asks = sum(1 for o in own_state.open_orders if o.side is Side.SELL)
+        min_bg = max(1, int(round(2 * regime.book_depth_mult)))
+        if open_bids < min_bg:
+            for lvl in range(1, min_bg + 1):
+                px = max(1, ref_price - regime.noise_spread_ticks - lvl)
+                if snapshot.best_ask is not None and px >= snapshot.best_ask:
+                    px = max(1, snapshot.best_ask - 1)
+                actions.append((self.owner_id, OrderAction(Side.BUY, px, self._round_lot(regime.noise_order_qty), OrderType.LIMIT)))
+        if open_asks < min_bg:
+            for lvl in range(1, min_bg + 1):
+                px = max(1, ref_price + regime.noise_spread_ticks + lvl)
+                if snapshot.best_bid is not None and px <= snapshot.best_bid:
+                    px = snapshot.best_bid + 1
+                actions.append((self.owner_id, OrderAction(Side.SELL, px, self._round_lot(regime.noise_order_qty), OrderType.LIMIT)))
+
         n_limits = int(self.rng.poisson(max(0.0, regime.noise_limit_rate * regime.book_depth_mult)))
         for _ in range(n_limits):
             side = Side.BUY if float(self.rng.random()) < 0.5 else Side.SELL

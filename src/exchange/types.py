@@ -118,6 +118,7 @@ class BookSnapshot:
     last_trade_price_ticks: Optional[int]
     last_trade_qty: int
     sequence: int
+    last_trade_id: int = 0
 
     @property
     def best_bid(self) -> Optional[int]:

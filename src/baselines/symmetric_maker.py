@@ -35,13 +35,17 @@ class SymmetricInventoryAgnosticMaker:
                 return [CancelAction(o.order_id) for o in own_state.open_orders]
             mid = float(book_snapshot.last_trade_price_ticks)
 
-        if self._last_mid is not None:
-            diff = mid - self._last_mid
-            self._var_est = (1.0 - self.vol_alpha) * self._var_est + self.vol_alpha * (diff * diff)
-        self._last_mid = mid
+        spread = book_snapshot.spread_ticks
+        if book_snapshot.mid_ticks is not None and spread is not None and 0 < spread <= 25:
+            if self._last_mid is not None:
+                diff = mid - self._last_mid
+                cur_sigma = math.sqrt(max(0.25, self._var_est))
+                clipped = max(-4.0 * cur_sigma, min(4.0 * cur_sigma, diff))
+                self._var_est = min(144.0, (1.0 - self.vol_alpha) * self._var_est + self.vol_alpha * (clipped * clipped))
+            self._last_mid = mid
 
         sigma = math.sqrt(max(0.0, self._var_est))
-        half_spread = max(self.min_half_spread_ticks, int(round(self.vol_spread_mult * sigma)))
+        half_spread = min(16, max(self.min_half_spread_ticks, int(round(self.vol_spread_mult * sigma))))
         center = int(round(mid))
         bid_px = max(1, center - half_spread)
         ask_px = max(bid_px + 1, center + half_spread)
